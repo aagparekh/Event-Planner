@@ -4,6 +4,9 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
 import Navbar from "@/components/Navbar";
+import { PostHogProvider } from "./providers";
+import { PostHogPageView } from "./PostHogPageView";
+import { Suspense } from "react";
 
 const schibstedGrotesk = Schibsted_Grotesk({
   variable: "--font-schibsted-grotesk",
@@ -27,29 +30,34 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={cn("min-h-screen", "antialiased", schibstedGrotesk.variable, martianMono.variable)}>
-        <Navbar />
-        <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
-          <LightRays
-            raysOrigin="top-center-offset"
-            raysColor="#5dfeca"
-            raysSpeed={2}
-            lightSpread={0.9}
-            rayLength={4}
-            followMouse={true}
-            mouseInfluence={0.3}
-            noiseAmount={0}
-            distortion={0}
-            className="custom-rays"
-            pulsating={false}
-            fadeDistance={1.5}
-            saturation={1}
-          />
-        </div>
-        <main>
-          {children}
-        </main>
-      </body>
+      <PostHogProvider>
+        <body className={cn("min-h-screen", "antialiased", schibstedGrotesk.variable, martianMono.variable)}>
+          <Suspense>
+            <PostHogPageView />
+          </Suspense>
+          <Navbar />
+          <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
+            <LightRays
+              raysOrigin="top-center-offset"
+              raysColor="#5dfeca"
+              raysSpeed={2}
+              lightSpread={0.9}
+              rayLength={4}
+              followMouse={true}
+              mouseInfluence={0.3}
+              noiseAmount={0}
+              distortion={0}
+              className="custom-rays"
+              pulsating={false}
+              fadeDistance={1.5}
+              saturation={1}
+            />
+          </div>
+          <main>
+            {children}
+          </main>
+        </body>
+      </PostHogProvider>
     </html>
   );
 }
