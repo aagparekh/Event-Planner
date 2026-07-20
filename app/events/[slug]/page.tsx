@@ -2,8 +2,10 @@ import BookEvent from "@/components/BookEvent"
 import EventCard from "@/components/EventCard"
 import { IEvent } from "@/database"
 import { getSimiliarEventsBySlug } from "@/lib/actions/event.actions"
+import { cacheLife } from "next/cache"
 import Image from "next/image"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL
 
@@ -38,11 +40,22 @@ const EventTag = ({ tags }: { tags: string[] }) => (
     </div>
 
 )
-const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
+const EventDetailsPage = ({ params }: { params: Promise<{ slug: string }> }) => (
+    <Suspense fallback={<p className="text-base">Loading event...</p>}>
+        <EventDetailsContent params={params} />
+    </Suspense>
+)
 
+const EventDetailsContent = async ({ params }: { params: Promise<{ slug: string }> }) => {
     const { slug } = await params
-    const request = await fetch(`${BASE_URL}/api/events/${slug}`)
-    const { event: { description, image, date, time, title, location, mode, organizer, agenda, audience, tags, overview } } = await request.json()
+    return <CachedEventDetails slug={slug} />
+}
+
+const CachedEventDetails = async ({ slug }: { slug: string }) => {
+    'use cache'
+    cacheLife('hours')
+    const request = await fetch(`${BASE_URL}/api/events/${slug}`, { next: { revalidate: 60 } })
+    const { event: { _id, description, image, date, time, title, location, mode, organizer, agenda, audience, tags, overview } } = await request.json()
 
     if (!description) return notFound();
 
@@ -101,7 +114,7 @@ const EventDetailsPage = async ({ params }: { params: Promise<{ slug: string }> 
                         ) : (
                             <p className="text-sm">Be the first one to join! </p>
                         )}
-                        <BookEvent />
+                        <BookEvent eventId={_id} slug={slug} />
                     </div>
                 </aside>
             </div>
